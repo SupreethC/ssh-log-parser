@@ -1,15 +1,54 @@
-# SSH log parser
+# SSH Log Parser
 
-A small command-line tool that reads SSH server logs and shows who is trying to get in.
+Find out who is trying to get into your server. A single-file command-line tool that turns
+SSH authentication logs into a readable security summary.
 
-It reports failed and successful logins, invalid usernames and the busiest source IPs,
-and flags a successful login that follows repeated failures from the same address.
+![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 
-## Requirements
+## Features
 
-Python 3.8 or newer. No extra packages.
+- Reports successful logins, failed logins and invalid usernames
+- Ranks source IPs and targeted usernames
+- Flags a successful login that follows repeated failures from the same address
+- Reads `auth.log`, `secure`, `journalctl` output and `.gz` archives
+- Exports to JSON Lines or CSV
+- Resists usernames crafted to fake a source IP
 
 ## Quick start
+
+```bash
+git clone https://github.com/OWNER/ssh-log-parser.git
+cd ssh-log-parser
+python3 logparse.py examples/sample_auth.txt
+```
+
+## Example output
+
+```text
+SSH events: 9
+
+By type:
+        5  failed
+        2  accepted
+        1  invalid_user
+        1  preauth_close
+
+Top IPs by failed logins:
+        5  203.0.113.5  (1 usernames)
+
+Top usernames in failed logins:
+        5  'root'
+
+Successful logins:
+        1  'root' from 203.0.113.5 via password
+        1  'deploy' from 192.0.2.10 via publickey
+
+CHECK THESE: success after 5+ failures from the same IP:
+  Jan  1 11:00:06  'root' from 203.0.113.5 via password after 5 failures
+```
+
+## Usage on a server
 
 ```bash
 sudo python3 logparse.py /var/log/auth.log     # Debian, Ubuntu
@@ -17,7 +56,7 @@ sudo python3 logparse.py /var/log/secure       # RHEL, Fedora, CentOS
 journalctl -u ssh -u sshd | python3 logparse.py -
 ```
 
-Rotated and gzipped files work too. List the oldest file first:
+For rotated logs, list the oldest file first:
 
 ```bash
 sudo python3 logparse.py /var/log/auth.log.2.gz /var/log/auth.log.1 /var/log/auth.log
@@ -25,28 +64,24 @@ sudo python3 logparse.py /var/log/auth.log.2.gz /var/log/auth.log.1 /var/log/aut
 
 ## Options
 
-| Option | What it does |
-| --- | --- |
-| `-o summary\|json\|csv` | Output format (default: `summary`) |
-| `--event NAME` | Keep one event type; can be repeated |
-| `--ip ADDRESS` | Keep one source address |
-| `--user NAME` | Keep one username |
-| `--top N` | Rows in the "top" lists (default: 10) |
-| `--threshold N` | Failures before a later success is flagged (default: 5) |
+| Option | Description | Default |
+| --- | --- | --- |
+| `-o summary\|json\|csv` | Output format | `summary` |
+| `--event NAME` | Keep one event type (repeatable) | all |
+| `--ip ADDRESS` | Keep one source address | all |
+| `--user NAME` | Keep one username | all |
+| `--top N` | Rows in the "top" lists | 10 |
+| `--threshold N` | Failures before a later success is flagged | 5 |
 
 Event names: `accepted`, `failed`, `invalid_user`, `max_attempts`, `preauth_close`.
 
 Filters apply before the summary. For example, `--event accepted` hides the failures,
 so nothing can be flagged.
 
-## Examples
+## Running the tests
 
 ```bash
-# Export everything to a spreadsheet
-python3 logparse.py auth.log -o csv > ssh.csv
-
-# All failed logins from one address, as JSON lines
-python3 logparse.py auth.log --event failed --ip 203.0.113.5 -o json
+python3 -m unittest discover -s tests -v
 ```
 
 ## Limitations
@@ -56,3 +91,7 @@ python3 logparse.py auth.log --event failed --ip 203.0.113.5 -o json
   not attempts.
 - A flagged login is a lead to investigate, not proof of a break-in. No flag does not
   prove the server is safe.
+
+## Privacy
+
+Real logs contain usernames and IP addresses. Do not commit them.

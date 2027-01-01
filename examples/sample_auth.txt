@@ -1,0 +1,9 @@
+Jan  1 11:00:01 web sshd[10]: Failed password for root from 203.0.113.5 port 5000 ssh2
+Jan  1 11:00:02 web sshd[10]: Failed password for root from 203.0.113.5 port 5000 ssh2
+Jan  1 11:00:03 web sshd[10]: Failed password for root from 203.0.113.5 port 5000 ssh2
+Jan  1 11:00:04 web sshd[10]: Failed password for root from 203.0.113.5 port 5000 ssh2
+Jan  1 11:00:05 web sshd[10]: Failed password for root from 203.0.113.5 port 5000 ssh2
+Jan  1 11:00:06 web sshd[10]: Accepted password for root from 203.0.113.5 port 5000 ssh2
+Jan  1 11:00:07 web sshd[11]: Invalid user admin from 198.51.100.7 port 4000
+2027-01-01T11:00:09.123456-08:00 web sshd-session[12]: Accepted publickey for deploy from 192.0.2.10 port 6000 ssh2: ED25519 SHA256:abc
+Jan  1 11:00:10 web sshd[13]: Connection closed by authenticating user root 198.51.100.7 port 4001 [preauth]
