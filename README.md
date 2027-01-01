@@ -18,7 +18,7 @@ SSH authentication logs into a readable security summary.
 ## Quick start
 
 ```bash
-git clone https://github.com/OWNER/ssh-log-parser.git
+git clone https://github.com/SupreethC/ssh-log-parser.git
 cd ssh-log-parser
 python3 logparse.py examples/sample_auth.txt
 ```
