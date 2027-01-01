@@ -1,0 +1,7 @@
+# Real logs and exports contain usernames and IP addresses
+*.log
+*.log.*
+*.gz
+*.csv
+*.json
+__pycache__/
